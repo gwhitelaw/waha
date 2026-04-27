@@ -39,6 +39,18 @@ export class ParticipantsRequest {
   participants: Array<Participant>;
 }
 
+export class ParticipantsV2Query {
+  @ApiProperty({
+    required: false,
+    description:
+      'Include pending join requests as participants with role "pending".',
+  })
+  @Transform(BooleanString)
+  @IsBoolean()
+  @IsOptional()
+  includePending?: boolean;
+}
+
 export class DescriptionRequest {
   @IsString()
   description: string;
@@ -111,6 +123,7 @@ export enum GroupParticipantRole {
   PARTICIPANT = 'participant',
   ADMIN = 'admin',
   SUPERADMIN = 'superadmin',
+  PENDING = 'pending',
 }
 
 export class GroupParticipant {
@@ -137,6 +150,33 @@ export class GroupId {
     example: '123456789@g.us',
   })
   id: string;
+}
+
+export class GroupJoinRequest {
+  @ApiProperty({
+    description: 'Requester ID in @c.us or @lid format',
+    example: '123456789@lid',
+  })
+  id: string;
+
+  @ApiProperty({
+    description: 'Requester ID in @c.us format',
+    example: '123456789@c.us',
+  })
+  pn?: string;
+
+  @ApiProperty({
+    description: 'Unix timestamp (seconds) when the request was made',
+    example: 1714000000,
+  })
+  requestedAt?: number;
+
+  @ApiProperty({
+    description:
+      'How the requester reached the group (e.g. "invite_link", "linked_group_join")',
+    example: 'invite_link',
+  })
+  requestMethod?: string;
 }
 
 export class GroupInfo {

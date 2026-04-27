@@ -45,6 +45,7 @@ import {
   WhatsappSession,
 } from '@waha/core/abc/session.abc';
 import {
+  ToGroupJoinRequest,
   ToGroupParticipant,
   ToGroupV2JoinEvent,
   ToGroupV2LeaveEvent,
@@ -139,6 +140,7 @@ import {
 import { BinaryFile, RemoteFile } from '@waha/structures/files.dto';
 import {
   CreateGroupRequest,
+  GroupJoinRequest,
   GroupParticipant,
   ParticipantsRequest,
   SettingsSecurityChangeInfo,
@@ -1747,6 +1749,34 @@ export class WhatsappSessionNoWebCore extends WhatsappSession {
   public async demoteParticipantsToUser(id, request: ParticipantsRequest) {
     const participants = request.participants.map(getId);
     return this.sock.groupParticipantsUpdate(id, participants, 'demote');
+  }
+
+  @Activity()
+  public async getGroupJoinRequests(id: string): Promise<GroupJoinRequest[]> {
+    const list = await this.sock.groupRequestParticipantsList(id);
+    return list.map(ToGroupJoinRequest);
+  }
+
+  @Activity()
+  public async approveGroupJoinRequests(
+    id: string,
+    request: ParticipantsRequest,
+  ) {
+    const participants = request.participants.map(getId);
+    return this.sock.groupRequestParticipantsUpdate(
+      id,
+      participants,
+      'approve',
+    );
+  }
+
+  @Activity()
+  public async rejectGroupJoinRequests(
+    id: string,
+    request: ParticipantsRequest,
+  ) {
+    const participants = request.participants.map(getId);
+    return this.sock.groupRequestParticipantsUpdate(id, participants, 'reject');
   }
 
   public async setPresence(presence: WAHAPresenceStatus, chatId?: string) {

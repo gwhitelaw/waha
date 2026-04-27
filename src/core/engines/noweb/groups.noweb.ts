@@ -7,6 +7,7 @@ import type {
 import { getGroupInviteLink } from '@waha/core/abc/session.abc';
 import {
   GroupInfo,
+  GroupJoinRequest,
   GroupParticipant,
   GroupParticipantRole,
 } from '@waha/structures/groups.dto';
@@ -58,6 +59,19 @@ export function ToGroupParticipant(
     id: toCusFormat(participant.id),
     pn: toCusFormat(participant.phoneNumber),
     role: role,
+  };
+}
+
+export function ToGroupJoinRequest(attrs: {
+  [key: string]: string;
+}): GroupJoinRequest {
+  const requestedAt: number | undefined = attrs.request_time
+    ? Number(attrs.request_time)
+    : undefined;
+  return {
+    id: toCusFormat(attrs.jid),
+    requestedAt: requestedAt,
+    requestMethod: attrs.request_method,
   };
 }
 

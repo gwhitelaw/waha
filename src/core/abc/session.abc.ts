@@ -104,6 +104,7 @@ import { EventMessageRequest } from '../../structures/events.dto';
 import {
   CreateGroupRequest,
   GroupField,
+  GroupJoinRequest,
   GroupParticipant,
   GroupsListFields,
   ParticipantsRequest,
@@ -1030,6 +1031,18 @@ export abstract class WhatsappSession {
   }
 
   public demoteParticipantsToUser(id, request: ParticipantsRequest) {
+    throw new NotImplementedByEngineError();
+  }
+
+  public getGroupJoinRequests(id: string): Promise<GroupJoinRequest[]> {
+    throw new NotImplementedByEngineError();
+  }
+
+  public approveGroupJoinRequests(id: string, request: ParticipantsRequest) {
+    throw new NotImplementedByEngineError();
+  }
+
+  public rejectGroupJoinRequests(id: string, request: ParticipantsRequest) {
     throw new NotImplementedByEngineError();
   }
 

@@ -32,12 +32,15 @@ import {
   CreateGroupRequest,
   DescriptionRequest,
   GroupField,
+  GroupJoinRequest,
   GroupParticipant,
+  GroupParticipantRole,
   GroupsListFields,
   GroupsPaginationParams,
   JoinGroupRequest,
   JoinGroupResponse,
   ParticipantsRequest,
+  ParticipantsV2Query,
   SettingsSecurityChangeInfo,
   SubjectRequest,
 } from '../structures/groups.dto';
@@ -332,12 +335,28 @@ export class GroupsController {
   @Get(':id/participants/v2')
   @GroupIdApiParam
   @SessionApiParam
-  @ApiOperation({ summary: 'Get group participants.' })
-  getGroupParticipants(
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
+  @ApiOperation({
+    summary: 'Get group participants.',
+    description:
+      'Pass `?includePending=true` to also include pending join requests as participants with role `pending`.',
+  })
+  async getGroupParticipants(
     @WorkingSessionParam session: WhatsappSession,
     @Param('id') id: string,
+    @Query() query: ParticipantsV2Query,
   ): Promise<GroupParticipant[]> {
-    return session.getGroupParticipants(id);
+    const participants = await session.getGroupParticipants(id);
+    if (!query.includePending) {
+      return participants;
+    }
+    const pending = await session.getGroupJoinRequests(id);
+    const pendingParticipants: GroupParticipant[] = pending.map((p) => ({
+      id: p.id,
+      pn: p.pn,
+      role: GroupParticipantRole.PENDING,
+    }));
+    return [...participants, ...pendingParticipants];
   }
 
   @Post(':id/participants/add')
@@ -392,5 +411,46 @@ export class GroupsController {
     @Body() request: ParticipantsRequest,
   ) {
     return session.demoteParticipantsToUser(id, request);
+  }
+
+  @Get(':id/join-requests')
+  @SessionApiParam
+  @GroupIdApiParam
+  @ApiOperation({
+    summary: 'List pending join requests for the group.',
+    description:
+      'Returns participants who have requested to join a group with admin approval enabled.',
+  })
+  getGroupJoinRequests(
+    @WorkingSessionParam session: WhatsappSession,
+    @Param('id') id: string,
+  ): Promise<GroupJoinRequest[]> {
+    return session.getGroupJoinRequests(id);
+  }
+
+  @Post(':id/join-requests/approve')
+  @HttpCode(HttpStatus.OK)
+  @SessionApiParam
+  @GroupIdApiParam
+  @ApiOperation({ summary: 'Approve pending join requests.' })
+  approveGroupJoinRequests(
+    @WorkingSessionParam session: WhatsappSession,
+    @Param('id') id: string,
+    @Body() request: ParticipantsRequest,
+  ) {
+    return session.approveGroupJoinRequests(id, request);
+  }
+
+  @Post(':id/join-requests/reject')
+  @HttpCode(HttpStatus.OK)
+  @SessionApiParam
+  @GroupIdApiParam
+  @ApiOperation({ summary: 'Reject pending join requests.' })
+  rejectGroupJoinRequests(
+    @WorkingSessionParam session: WhatsappSession,
+    @Param('id') id: string,
+    @Body() request: ParticipantsRequest,
+  ) {
+    return session.rejectGroupJoinRequests(id, request);
   }
 }
